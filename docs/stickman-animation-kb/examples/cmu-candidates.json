@@ -1,0 +1,82 @@
+{
+  "source": "https://github.com/una-dinosauria/cmu-mocap/blob/master/cmu-mocap-index-text.txt",
+  "status": "index-verified; files not downloaded or visually validated",
+  "candidates": [
+    {
+      "id": "08_01",
+      "description": "walk"
+    },
+    {
+      "id": "08_04",
+      "description": "slow walk"
+    },
+    {
+      "id": "08_07",
+      "description": "exaggerated stride"
+    },
+    {
+      "id": "17_01",
+      "description": "anger/frustration walk"
+    },
+    {
+      "id": "17_02",
+      "description": "anger/frustration walk"
+    },
+    {
+      "id": "17_03",
+      "description": "stealthy walk"
+    },
+    {
+      "id": "17_05",
+      "description": "hobble"
+    },
+    {
+      "id": "13_01",
+      "description": "sit/stand high stool"
+    },
+    {
+      "id": "13_04",
+      "description": "sit chin in hand"
+    },
+    {
+      "id": "13_05",
+      "description": "sit fidget stand"
+    },
+    {
+      "id": "13_14",
+      "description": "laugh"
+    },
+    {
+      "id": "14_30",
+      "description": "sit crossed leg chin in hand"
+    },
+    {
+      "id": "14_31",
+      "description": "sit/stand stepstool"
+    },
+    {
+      "id": "15_06",
+      "description": "lean and reach"
+    },
+    {
+      "id": "16_08",
+      "description": "jog sudden stop"
+    },
+    {
+      "id": "16_17",
+      "description": "walk turn left"
+    },
+    {
+      "id": "40_10",
+      "description": "wait for bus"
+    },
+    {
+      "id": "40_11",
+      "description": "wait for bus"
+    },
+    {
+      "id": "42_01",
+      "description": "stretch"
+    }
+  ]
+}

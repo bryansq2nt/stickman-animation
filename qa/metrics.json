@@ -1,0 +1,75 @@
+{
+  "H_units": 454,
+  "thresholdsKB": {
+    "boneLength": "<1%",
+    "footSlide": "<=0.5% H",
+    "penetration": "<=0.3% H"
+  },
+  "baseline": {
+    "boneLengthMaxRelError": 0,
+    "torsoLength": [
+      114.5,
+      125.4
+    ],
+    "headNeckLength": [
+      41.2,
+      43.4
+    ],
+    "footSlideMax_units": 38.6,
+    "footSlideMax_pctH": 8.5,
+    "framesInSlidingStance": 798,
+    "floorPenetration_units": 0,
+    "seatPenetration_units": 15.33,
+    "ikUnreachableMax_units": 0,
+    "maxJointJump_units": 81.8,
+    "maxJointJumpAt_s": 5.77,
+    "maxJointAccel_units": 81.8,
+    "maxJointAccelAt_s": 5.73,
+    "deterministic": true,
+    "evalMsPerFrame": 0.0114,
+    "boneMetricExcludesTurn": false
+  },
+  "v2": {
+    "boneLengthMaxRelError": 0,
+    "torsoLength": [
+      125,
+      125
+    ],
+    "headNeckLength": [
+      43,
+      43
+    ],
+    "footSlideMax_units": 0,
+    "footSlideMax_pctH": 0,
+    "framesInSlidingStance": 0,
+    "floorPenetration_units": 0,
+    "seatPenetration_units": 0,
+    "ikUnreachableMax_units": 0,
+    "maxJointJump_units": 28.7,
+    "maxJointJumpAt_s": 0.43,
+    "maxJointAccel_units": 22.5,
+    "maxJointAccelAt_s": 1.97,
+    "deterministic": true,
+    "evalMsPerFrame": 0.0374,
+    "boneMetricExcludesTurn": true
+  },
+  "v2Meta": {
+    "retime": 1.3076923076923075,
+    "startX": 730.958,
+    "walkClip": "cmu-16_34",
+    "sitClip": "cmu-75_17"
+  },
+  "timeline": {
+    "walkEnd": 3.705128205128205,
+    "look": 4.055128205128205,
+    "react": 4.705128205128204,
+    "turn0": 5.455128205128204,
+    "turn1": 6.355128205128205,
+    "sit0": 6.4051282051282055,
+    "sitDur": 1.9,
+    "head": 8.45,
+    "sigh": 10.6,
+    "end": 15,
+    "sit1": 8.305128205128206
+  }
+}

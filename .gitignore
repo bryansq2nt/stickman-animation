@@ -1,0 +1,6 @@
+node_modules/
+vendor/
+qa/raw/
+qa/stills/
+*.tmp.mp4
+out/

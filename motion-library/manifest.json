@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "rigVersion": "stick-v2",
+  "updated": "2026-12-16",
+  "notes": "Status: qa-passed = used in a rendered benchmark with all KB-08 metrics passing; candidate = downloaded/inspected, not yet converted or QA'd; rejected = inspected and unsuitable. CMU data: free to use in products incl. commercial, do NOT resell the data itself (raw or converted). Keep provenance.",
+  "clips": [
+    {"id": "cmu-16_34", "file": "clips/cmu-16_34.json", "action": "walk-start-stop", "emotionTags": ["neutral-base", "sad-with-layer"], "duration": 2.833, "fps": 30,
+     "sourceType": "bvh", "source": {"db": "CMU", "id": "16_34", "desc": "slow walk, stop", "repo": "https://github.com/una-dinosauria/cmu-mocap", "commit": "09a07f54f3bbb58797325f009282d0b2048a2871"},
+     "orientation": "side, faces +x (mirror for -x)", "travel_units": 654.9, "contacts": 5, "status": "qa-passed",
+     "usage": "Starts from standing, walks ~1.44 H, stops with both feet planted. Retime x1.31 + sadness layer (lean 10, head 22, arms 0.55) = sad walk. Fixed travel distance: choose startX = stopX - travel*s."},
+    {"id": "cmu-75_17", "file": "clips/cmu-75_17.json", "action": "sit-down-medium (timing profile)", "emotionTags": ["neutral"], "duration": 2.633, "fps": 30,
+     "sourceType": "bvh", "source": {"db": "CMU", "id": "75_17", "desc": "medium sit", "repo": "https://github.com/una-dinosauria/cmu-mocap", "commit": "09a07f54f3bbb58797325f009282d0b2048a2871"},
+     "orientation": "side, faces +x", "status": "qa-passed (as profile)",
+     "usage": "Source seat is much lower than our sofa (pelvis drops to 37% of standing height vs 67% needed). Used only as TIMING: normalized pelvis-descent curve + torso-lean curve (x0.5), applied to the real sofa geometry with feet planted."},
+    {"id": "cmu-16_33", "action": "walk-start-stop", "source": {"db": "CMU", "id": "16_33", "desc": "slow walk, stop"}, "status": "candidate", "usage": "Shorter variant of 16_34 (travel ~1.2 H)."},
+    {"id": "cmu-08_04", "action": "walk-slow", "source": {"db": "CMU", "id": "08_04", "desc": "slow walk"}, "status": "candidate", "usage": "Continuous slow walk ~3 H in 4 s; candidate for a looping cycle (arbitrary distances)."},
+    {"id": "cmu-75_19", "action": "sit-stand x2", "source": {"db": "CMU", "id": "75_19", "desc": "medium sit"}, "status": "candidate", "usage": "Two sit/stand repetitions; stand-up phases usable for 'levantarse'."},
+    {"id": "cmu-22_03", "action": "sit, face in hands", "source": {"db": "CMU", "id": "22_03"}, "status": "rejected", "usage": "Captured facing the camera axis (frontal in side projection) and 2-person scene; not usable for side view without re-projection work."}
+  ],
+  "procedural": [
+    {"id": "look-back", "module": "src/animation/scenes/benchmark-v2.js (look branch)", "status": "qa-passed", "usage": "Eyes/head lead (0.55 s), torso counter-lean -3° delayed 0.1 s, disappointment beat 0.65 s later (head +8°, shoulders drop 5 u)."},
+    {"id": "turn-cutout", "status": "qa-passed (stylized)", "usage": "0.9 s 2D cutout turn: upper-body scaleX -1->+1 (smoothstep), feet stay on anchors, pelvis rises onto straight legs mid-turn so knees switch side without a pop."},
+    {"id": "sit-on-seat", "status": "qa-passed", "usage": "Mocap-timed descent to a measured seat anchor, feet locked, cushion overshoot 7 u decaying, hands slide to thighs (IK contact)."},
+    {"id": "head-lower-sad", "status": "qa-passed", "usage": "Springs KB-06: head m2 k60 c23, shoulders m1.5 k50 c18 (+0.2 s), torso (+0.3 s): overlap order gaze > head > shoulders > torso."},
+    {"id": "sigh", "module": "src/animation/procedural/breath.js#sigh", "status": "qa-passed", "usage": "2.9 s: inhale 0.9 s (lean -4, head -9, shoulders up), top 0.25 s, exhale to +6/+8/+10, recover."},
+    {"id": "breath-hold", "module": "src/animation/procedural/breath.js#breath", "status": "qa-passed", "usage": "0.22 Hz sad breathing + two slow incommensurate sines for drift; amplitude ramps, never per-frame noise."}
+  ]
+}

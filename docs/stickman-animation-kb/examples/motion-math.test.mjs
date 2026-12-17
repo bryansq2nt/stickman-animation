@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {footTarget,walk,arc,hermite,angleLerp,springStep,twoBoneIK,emotionalIdle} from './motion-math.mjs';
+const near=(a,b,e=1e-6)=>assert.ok(Math.abs(a-b)<e,`${a} != ${b}`);
+test('foot remains anchored in stance, advances across cycles',()=>{const c={period:1,stride:100};near(footTarget(.1,c).x,footTarget(.59,c).x);near(footTarget(1.1,c).x-footTarget(.1,c).x,100);near(footTarget(.999999,c).x,footTarget(1,c).x,.001);near(footTarget(.999999,c).y,0,.001);assert.ok(footTarget(.8,c).y<0);});
+test('reverse walk and opposite leg stance',()=>{const c={period:1,stride:100,direction:-1};near(walk(1,c).hip.x,-100);near(footTarget(1.1,c).x-footTarget(.1,c).x,-100);assert.ok(walk(.7,c).rightFoot.contact);});
+test('IK preserves lengths and reports unreachable target',()=>{for(const target of [{x:35,y:20},{x:500,y:0},{x:0,y:0}]){const r=twoBoneIK({x:0,y:0},target,40,30);near(Math.hypot(r.joint.x,r.joint.y),40);near(Math.hypot(r.end.x-r.joint.x,r.end.y-r.joint.y),30);if(target.x===500)assert.ok(r.error>429);}});
+test('curves endpoints and angle wrap',()=>{assert.deepEqual(arc({x:0,y:1},{x:4,y:5},{x:2,y:3},1),{x:2,y:3});near(hermite(2,5,1,1,0,2),2);near(hermite(2,5,1,1,1,2),5);near(angleLerp(170*Math.PI/180,-170*Math.PI/180,.5),Math.PI);});
+test('damped spring converges',()=>{let p={x:0,v:0};for(let i=0;i<360;i++)p=springStep(p,1,1/120);near(p.x,1,.001);});
+test('idle and gait frame sampling is independent of order',()=>{const a=walk(.41),b=emotionalIdle(.41);walk(2);emotionalIdle(9);assert.deepEqual(a,walk(.41));assert.deepEqual(b,emotionalIdle(.41));});

@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "name": "sadness_reaction",
+  "duration": 2.5,
+  "fps": 30,
+  "loop": false,
+  "rigVersion": "example-semantic-v1",
+  "source": {
+    "type": "authored",
+    "license": "original example"
+  },
+  "units": {
+    "time": "seconds",
+    "position": "reference-px",
+    "angle": "degrees"
+  },
+  "keyframes": [
+    {
+      "time": 0,
+      "channels": {
+        "headTilt": 0,
+        "torsoLean": 2,
+        "shoulderDrop": 0
+      }
+    },
+    {
+      "time": 0.4,
+      "channels": {
+        "headTilt": 8,
+        "torsoLean": 5,
+        "shoulderDrop": 2
+      }
+    },
+    {
+      "time": 1.2,
+      "channels": {
+        "headTilt": 25,
+        "torsoLean": 15,
+        "shoulderDrop": 8
+      }
+    },
+    {
+      "time": 2.5,
+      "channels": {
+        "headTilt": 22,
+        "torsoLean": 13,
+        "shoulderDrop": 7
+      }
+    }
+  ],
+  "contacts": [],
+  "notes": "Semantic pose example, not complete animation. Add real foot anchors from scene."
+}
