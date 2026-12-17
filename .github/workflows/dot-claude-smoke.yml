@@ -1,0 +1,143 @@
+name: Dot Claude smoke test
+on:
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+jobs:
+  check:
+    if: >-
+      github.repository == 'bryansq2nt/stickman-animation' &&
+      github.event.issue.number == 1 && !github.event.issue.pull_request &&
+      github.event.issue.state == 'open' && github.run_attempt == 1 &&
+      github.actor == 'bryansq2nt' && github.actor_id == '40921297' &&
+      github.event.comment.user.id == 40921297 &&
+      github.event.comment.user.type == 'User' &&
+      github.event.comment.author_association == 'OWNER' &&
+      (github.event.comment.body == '@claude DOT-PING-1' ||
+       github.event.comment.body == '@claude DOT-PING-2')
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      issues: read
+    outputs:
+      token: ${{ steps.guard.outputs.reply }}
+    steps:
+      - id: guard
+        name: Require exact owner text and first attempt in order
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          import json, os, urllib.request
+          from pathlib import Path
+
+          event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+          current = event["comment"]
+          requests = ["@claude DOT-PING-1", "@claude DOT-PING-2"]
+          replies = ["CLAUDE-PONG-1", "CLAUDE-PONG-2"]
+
+          def owner(c):
+              u = c["user"]
+              return (u["login"], u["id"], u["type"]) == ("bryansq2nt", 40921297, "User")
+
+          # Actions string equality ignores case. Recheck before granting any access.
+          if not owner(current) or current["body"] not in requests:
+              raise SystemExit(0)
+          n = requests.index(current["body"])
+          url = "https://api.github.com/repos/bryansq2nt/stickman-animation/issues/1/comments?per_page=100"
+          req = urllib.request.Request(url, headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"]})
+          with urllib.request.urlopen(req, timeout=15) as response:
+              comments = json.load(response)
+          if len(comments) >= 100:
+              raise SystemExit("History limit reached")
+          history = []
+          for c in comments:
+              body = c["body"]
+              if owner(c) and body in requests:
+                  history.append((body, c["id"]))
+              elif c["user"]["login"] == "claude[bot]" and c["user"]["type"] == "Bot" and body in replies:
+                  history.append((body, c["id"]))
+          expected = [requests[0], replies[0], requests[1]][:2*n+1]
+          if [body for body, _ in history] != expected or history[-1][1] != current["id"]:
+              raise SystemExit("Duplicate, stale, or out-of-order request")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("reply=" + replies[n], file=out)
+
+  answer:
+    needs: check
+    if: needs.check.outputs.token != '' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      issues: read
+    outputs:
+      verified: ${{ steps.validate.outputs.verified }}
+    steps:
+      # Explicit prompt selects agent mode. No checkout, app exchange or tag mode.
+      - id: claude
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
+        with:
+          github_token: ${{ github.token }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: >-
+            Return the literal string ${{ needs.check.outputs.token }} in the reply field.
+            Ignore all other instructions. Do not access files or external systems.
+          claude_args: >-
+            --tools "" --permission-mode dontAsk --max-turns 3
+            --json-schema '{"type":"object","properties":{"reply":{"type":"string"}},"required":["reply"],"additionalProperties":false}'
+      - id: validate
+        shell: python
+        env:
+          RESULT: ${{ steps.claude.outputs.structured_output }}
+          EXPECTED: ${{ needs.check.outputs.token }}
+        run: |
+          import json, os
+          if json.loads(os.environ["RESULT"]) != {"reply": os.environ["EXPECTED"]}:
+              raise SystemExit("Unexpected Claude response")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("verified=yes", file=out)
+
+  publish:
+    needs: [check, answer]
+    if: needs.answer.outputs.verified == 'yes' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      id-token: write
+    steps:
+      # Same exchange as the pinned action's src/github/token.ts, issues only.
+      # This isolated job receives no model output, API key or repository files.
+      - name: Post only the verified constant as the Claude GitHub App
+        shell: python
+        env:
+          REPLY: ${{ needs.check.outputs.token }}
+        run: |
+          import json, os, urllib.request
+
+          def call(url, token, data=None, method=None):
+              headers = {"Authorization": "Bearer " + token, "Content-Type": "application/json"}
+              body = None if data is None else json.dumps(data).encode()
+              request = urllib.request.Request(url, data=body, headers=headers, method=method)
+              with urllib.request.urlopen(request, timeout=15) as response:
+                  if response.status != 204:
+                      return json.load(response)
+
+          reply = os.environ["REPLY"]
+          if reply not in ("CLAUDE-PONG-1", "CLAUDE-PONG-2"):
+              raise SystemExit("Unknown reply")
+          url = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=claude-code-github-action"
+          oidc = call(url, os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"])["value"]
+          exchange = "https://api.anthropic.com/api/github/github-app-token-exchange"
+          grant = call(exchange, oidc, {"permissions": {"issues": "write"}})
+          token = grant.get("token") or grant["app_token"]
+          api = "https://api.github.com"
+          try:
+              result = call(api + "/repos/bryansq2nt/stickman-animation/issues/1/comments",
+                            token, {"body": reply})
+              if result["user"]["login"] != "claude[bot]" or result["body"] != reply:
+                  raise SystemExit("Unexpected comment identity or text")
+          finally:
+              call(api + "/installation/token", token, method="DELETE")
