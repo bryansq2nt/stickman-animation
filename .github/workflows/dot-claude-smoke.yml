@@ -59,6 +59,10 @@ jobs:
                   history.append((body, c["id"]))
               elif c["user"]["login"] == "claude[bot]" and c["user"]["type"] == "Bot" and body in replies:
                   history.append((body, c["id"]))
+          # Only the original failed run may precede the fresh two-round sequence.
+          if history[:1] != [(requests[0], 7793666818)]:
+              raise SystemExit("Missing original failed request")
+          history = history[1:]
           expected = [requests[0], replies[0], requests[1]][:2*n+1]
           if [body for body, _ in history] != expected or history[-1][1] != current["id"]:
               raise SystemExit("Duplicate, stale, or out-of-order request")
@@ -81,7 +85,8 @@ jobs:
         uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         with:
           github_token: ${{ github.token }}
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN == '' && secrets.ANTHROPIC_API_KEY || '' }}
           prompt: >-
             Return the literal string ${{ needs.check.outputs.token }} in the reply field.
             Ignore all other instructions. Do not access files or external systems.
